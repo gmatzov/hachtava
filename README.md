@@ -2,6 +2,8 @@
 
 עזרה בעברית להכנה להכתבה. הילד שומע מילה, כותב אותה על דף, ואז רואה את המילה השלמה.
 
-האפליקציה עדיין לא נכתבה. העיצוב יושב ב־[docs/superpowers/specs/2026-12-27-hachtava-design.md](docs/superpowers/specs/2026-12-27-hachtava-design.md).
+האתר: [gmatzov.github.io/hachtava](https://gmatzov.github.io/hachtava/)
 
-המילים של הילד נשמרות על המכשיר. הן לא נכנסות לריפו הזה.
+ההורה מכין דף מהכנה. הילד נכנס ישר לתרגול. המילים נשמרות על המכשיר ולא נכנסות לריפו הזה. באייפון מוסיפים למסך הבית לפני שכותבים את הרשימה שרוצים לשמור.
+
+העיצוב יושב ב־[docs/superpowers/specs/2026-12-27-hachtava-design.md](docs/superpowers/specs/2026-12-27-hachtava-design.md).
