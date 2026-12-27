@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from "react";
+import { ended, go, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
+import { pickHebrew, loadVoices, playBlob, speakOnce, stopSound } from "../speech/speak";
+import { openSheet, useStore, wordsOf } from "../store";
+import { hearLabel, practiceCount, showDate } from "../ui/copy";
+
+export function Practice({ sheetId }: { sheetId: string | null }) {
+  const store = useStore();
+  const sheet = sheetId ? store.sheets.find((item) => item.id === sheetId) ?? null : openSheet(store.sheets);
+  const list = sheet ? wordsOf(store.words, sheet) : [];
+  const [practice, setPractice] = useState<PracticeState>(() => initialPractice(list.length));
+  const [heard, setHeard] = useState(false);
+  const practiceRef = useRef(practice);
+  const listRef = useRef(list);
+  const run = useRef(0);
+  practiceRef.current = practice;
+  listRef.current = list;
+
+  useEffect(() => {
+    const next = initialPractice(list.length);
+    practiceRef.current = next;
+    setPractice(next);
+    setHeard(false);
+    run.current += 1;
+    stopSound();
+  }, [sheet?.id, list.length]);
+
+  async function playTwice(index: number) {
+    if (practiceRef.current.speaking) return;
+    const token = ++run.current;
+    stopSound();
+    const word = listRef.current[index];
+    if (!word) return;
+    const started = startSpeak({ ...practiceRef.current, index });
+    practiceRef.current = started;
+    setPractice(started);
+    const blob = store.audio(word.audioId);
+    const voice = blob ? null : pickHebrew(await loadVoices());
+    if (token !== run.current) return;
+    if (!blob && !voice) {
+      const stopped = { ...practiceRef.current, speaking: false, pass: 0 as const };
+      practiceRef.current = stopped;
+      setPractice(stopped);
+      store.setNotice("במכשיר הזה אין קול עברי. אפשר להפעיל אותו בהגדרות, או להקליט את המילה.");
+      return;
+    }
+    const once = () => (blob ? playBlob(blob) : speakOnce(word.text, voice));
+    await once();
+    if (token !== run.current) return;
+    const again = ended(practiceRef.current);
+    practiceRef.current = again.state;
+    setPractice(again.state);
+    if (!again.speakAgain) return;
+    await once();
+    if (token !== run.current) return;
+    const done = ended(practiceRef.current);
+    practiceRef.current = done.state;
+    setPractice(done.state);
+    setHeard(true);
+  }
+
+  function move(delta: number) {
+    const next = go(practiceRef.current, delta);
+    if (next.index === practiceRef.current.index) return;
+    run.current += 1;
+    stopSound();
+    practiceRef.current = next;
+    setPractice(next);
+    setHeard(false);
+    void playTwice(next.index);
+  }
+
+  if (!store.ready) return <p className="status">רגע</p>;
+  if (!sheet) {
+    return (
+      <section className="empty">
+        <p>ההורה מכין דף.</p>
+        <a className="button primary" href="#/sheets">
+          הכנה
+        </a>
+      </section>
+    );
+  }
+  if (list.length === 0) {
+    return (
+      <section className="empty">
+        <p>אין עדיין מילים.</p>
+        <a className="button" href={`#/sheet/${sheet.id}`}>
+          הכנה
+        </a>
+      </section>
+    );
+  }
+
+  const word = list[practice.index];
+  const title = sheet.title.trim() || showDate(sheet.dictationDate);
+
+  return (
+    <section className="practice">
+      <p className="count">
+        {practiceCount(practice.index, list.length)}
+        <span>{title}</span>
+      </p>
+      <div className="card" aria-live="polite">
+        {word && practice.revealed ? <p className="word">{word.text}</p> : <p className="prompt">תכתוב על הדף</p>}
+      </div>
+      <div className="actions">
+        <button className="primary" type="button" disabled={practice.speaking} onClick={() => void playTwice(practice.index)}>
+          {hearLabel(heard)}
+        </button>
+        <button className="secondary" type="button" onClick={() => setPractice((state) => reveal(state))}>
+          תראה את המילה
+        </button>
+        <div className="pair">
+          <button type="button" disabled={practice.index === 0} onClick={() => move(-1)}>
+            הקודם
+          </button>
+          <button type="button" disabled={practice.index >= list.length - 1} onClick={() => move(1)}>
+            הבא
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
