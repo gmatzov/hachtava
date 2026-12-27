@@ -1,0 +1,45 @@
+export const VOWELS = ["\u05B0", "\u05B4", "\u05B5", "\u05B6", "\u05B7", "\u05B8", "\u05B9", "\u05BB"] as const;
+export const DAGESH = "\u05BC";
+export const SHIN_DOT = "\u05C1";
+export const SIN_DOT = "\u05C2";
+
+const VOWEL_SET = new Set<string>(VOWELS);
+const MARK = /[\u0591-\u05C7]/;
+
+export type Letter = { base: string; marks: string };
+
+export function toggleVowel(marks: string, vowel: string): string {
+  const kept = Array.from(marks).filter((mark) => !VOWEL_SET.has(mark));
+  if (!Array.from(marks).includes(vowel)) kept.push(vowel);
+  return kept.join("");
+}
+
+export function toggleDagesh(marks: string): string {
+  if (Array.from(marks).includes(DAGESH)) {
+    return Array.from(marks).filter((mark) => mark !== DAGESH).join("");
+  }
+  return marks + DAGESH;
+}
+
+export function toggleShin(marks: string, dot: string): string {
+  const kept = Array.from(marks).filter((mark) => mark !== SHIN_DOT && mark !== SIN_DOT);
+  if (!Array.from(marks).includes(dot)) kept.push(dot);
+  return kept.join("");
+}
+
+export function splitLetters(text: string): Letter[] {
+  const letters: Letter[] = [];
+  for (const char of text) {
+    if (MARK.test(char) && letters.length > 0) letters[letters.length - 1].marks += char;
+    else if (/[\u05D0-\u05EA]/.test(char)) letters.push({ base: char, marks: "" });
+  }
+  return letters;
+}
+
+export function compose(letters: Letter[]): string {
+  return letters.map((letter) => letter.base + letter.marks).join("");
+}
+
+export function hasNiqqud(text: string): boolean {
+  return /[\u05B0-\u05C7]/.test(text);
+}
