@@ -1,4 +1,22 @@
 let currentAudio: HTMLAudioElement | null = null;
+let heldUtterance: SpeechSynthesisUtterance | null = null;
+let outputContext: AudioContext | null = null;
+
+export function speakSteps(busy: boolean): Array<"pause" | "cancel" | "resume" | "speak"> {
+  return busy ? ["pause", "cancel", "resume", "speak"] : ["speak"];
+}
+
+export function primeOutput(): void {
+  const Ctx = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return;
+  if (!outputContext) outputContext = new Ctx();
+  void outputContext.resume();
+  const buffer = outputContext.createBuffer(1, 1, 22050);
+  const source = outputContext.createBufferSource();
+  source.buffer = buffer;
+  source.connect(outputContext.destination);
+  source.start();
+}
 
 export function pickHebrew(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const hebrew = voices.filter((voice) => voice.lang.toLowerCase().replace("_", "-").startsWith("he"));
@@ -25,19 +43,32 @@ export function stopSound(): void {
   }
 }
 
-export function speakOnce(text: string, voice: SpeechSynthesisVoice | null): Promise<void> {
+export function speakOnce(text: string, voice: SpeechSynthesisVoice | null): Promise<boolean> {
   const synth = window.speechSynthesis;
-  if (!synth) return Promise.resolve();
-  synth.cancel();
+  if (!synth) return Promise.resolve(false);
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "he-IL";
   utterance.rate = 0.82;
+  utterance.volume = 1;
   if (voice) utterance.voice = voice;
+  heldUtterance = utterance;
+  const steps = speakSteps(synth.speaking || synth.pending);
+  for (const step of steps) {
+    if (step === "pause") synth.pause();
+    else if (step === "cancel") synth.cancel();
+    else if (step === "resume" && synth.paused) synth.resume();
+    else if (step === "speak") synth.speak(utterance);
+  }
   return new Promise((resolve) => {
-    utterance.onend = () => resolve();
-    utterance.onerror = () => resolve();
-    synth.speak(utterance);
-    synth.resume();
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (heldUtterance === utterance) heldUtterance = null;
+      resolve(ok);
+    };
+    utterance.onend = () => finish(true);
+    utterance.onerror = (event) => finish(event.error === "interrupted");
   });
 }
 

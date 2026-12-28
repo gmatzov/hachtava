@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ended, go, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
-import { pickHebrew, loadVoices, playBlob, speakOnce, stopSound } from "../speech/speak";
+import { pickHebrew, loadVoices, playBlob, primeOutput, speakOnce, stopSound } from "../speech/speak";
 import { openSheet, useStore, wordsOf } from "../store";
 import { hearLabel, practiceCount, showDate } from "../ui/copy";
 
@@ -17,6 +17,10 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
   listRef.current = list;
 
   useEffect(() => {
+    void loadVoices();
+  }, []);
+
+  useEffect(() => {
     const next = initialPractice(list.length);
     practiceRef.current = next;
     setPractice(next);
@@ -25,49 +29,60 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
     stopSound();
   }, [sheet?.id, list.length]);
 
-  async function playTwice(index: number) {
+  function playTwice(index: number) {
     if (practiceRef.current.speaking) return;
-    const token = ++run.current;
-    stopSound();
     const word = listRef.current[index];
     if (!word) return;
-    const started = startSpeak({ ...practiceRef.current, index });
-    practiceRef.current = started;
-    setPractice(started);
+    const token = ++run.current;
     const blob = store.audio(word.audioId);
-    const voice = blob ? null : pickHebrew(await loadVoices());
-    if (token !== run.current) return;
-    if (!blob && !voice) {
-      const stopped = { ...practiceRef.current, speaking: false, pass: 0 as const };
-      practiceRef.current = stopped;
-      setPractice(stopped);
+    const loaded = window.speechSynthesis?.getVoices() ?? [];
+    const voice = blob ? null : pickHebrew(loaded);
+    if (!blob && loaded.length > 0 && !voice) {
       store.setNotice("במכשיר הזה אין קול עברי. אפשר להפעיל אותו בהגדרות, או להקליט את המילה.");
       return;
     }
-    const once = () => (blob ? playBlob(blob) : speakOnce(word.text, voice));
-    await once();
-    if (token !== run.current) return;
-    const again = ended(practiceRef.current);
-    practiceRef.current = again.state;
-    setPractice(again.state);
-    if (!again.speakAgain) return;
-    await once();
-    if (token !== run.current) return;
-    const done = ended(practiceRef.current);
-    practiceRef.current = done.state;
-    setPractice(done.state);
-    setHeard(true);
+    primeOutput();
+    const started = startSpeak({ ...practiceRef.current, index, speaking: false });
+    practiceRef.current = started;
+    setPractice(started);
+    const once = () => (blob ? playBlob(blob).then(() => true) : speakOnce(word.text, voice));
+    void (async () => {
+      const first = await once();
+      if (token !== run.current) return;
+      if (!first && !blob) {
+        const stopped = { ...practiceRef.current, speaking: false, pass: 0 as const };
+        practiceRef.current = stopped;
+        setPractice(stopped);
+        store.setNotice("הדפדפן חסם את הקול. לחצו תשמע שוב.");
+        return;
+      }
+      const again = ended(practiceRef.current);
+      practiceRef.current = again.state;
+      setPractice(again.state);
+      if (!again.speakAgain) return;
+      const second = await once();
+      if (token !== run.current) return;
+      if (!second && !blob) {
+        const stopped = { ...practiceRef.current, speaking: false, pass: 0 as const };
+        practiceRef.current = stopped;
+        setPractice(stopped);
+        return;
+      }
+      const done = ended(practiceRef.current);
+      practiceRef.current = done.state;
+      setPractice(done.state);
+      setHeard(true);
+    })();
   }
 
   function move(delta: number) {
     const next = go(practiceRef.current, delta);
     if (next.index === practiceRef.current.index) return;
     run.current += 1;
-    stopSound();
     practiceRef.current = next;
     setPractice(next);
     setHeard(false);
-    void playTwice(next.index);
+    playTwice(next.index);
   }
 
   if (!store.ready) return <p className="status">רגע</p>;
