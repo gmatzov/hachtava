@@ -3,7 +3,7 @@ import { hearLabel, practiceCount, showDate, writePrompt } from "./copy";
 
 describe("practice copy", () => {
   it("keeps one hear label before and after the reading", () => {
-    expect(hearLabel()).toBe("השמעה");
+    expect(hearLabel()).toBe("מתחילים לשמוע");
   });
 
   it("tells the child to write, then what comes after the reading", () => {

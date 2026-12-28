@@ -11,7 +11,10 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f6f1e7;
+  background:
+    radial-gradient(circle at 8% -10%, #ffe3b0 0, transparent 26rem),
+    radial-gradient(circle at 110% 8%, #cfeeed 0, transparent 24rem),
+    #f6f1e7;
 }
 
 button,
@@ -42,8 +45,9 @@ a.primary {
   border-color: #0f6e6e;
   color: #fffdf8;
   min-height: 64px;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 700;
+  box-shadow: 0 10px 22px rgb(15 110 110 / 20%);
 }
 
 button.secondary { background: #fffdf8; border-color: #0f6e6e; color: #0a4f4f; min-height: 56px; font-size: 1.15rem; }
@@ -55,7 +59,7 @@ a.on { border-color: #0f6e6e; background: #e7f3f3; }
 :focus-visible { outline: 3px solid #c4563a; outline-offset: 2px; }
 
 .shell {
-  width: min(40rem, 100%);
+  width: min(44rem, 100%);
   margin-inline: auto;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
 }
@@ -74,10 +78,20 @@ header {
   text-decoration: none;
 }
 
-header a:not(.brand) {
+header nav { display: flex; gap: 0.4rem; flex: none; flex-wrap: nowrap; }
+header nav a {
   color: #0a4f4f;
   font-weight: 700;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 2px solid #e4d2b8;
 }
+header nav a.help { background: #fff1d0; border-color: #f0b429; }
 
 .hint,
 .notice {
@@ -99,14 +113,25 @@ header a:not(.brand) {
 .count span { color: #1c2430; font-weight: 700; }
 
 .card {
-  min-height: 11rem;
+  position: relative;
+  min-height: 12rem;
   background: #fffdf8;
-  border-radius: 24px;
+  border-radius: 28px;
   display: grid;
   place-items: center;
+  align-content: center;
   text-align: center;
-  padding: 1.25rem 1rem 1.5rem;
-  box-shadow: 0 10px 30px rgb(70 50 20 / 8%);
+  padding: 2.6rem 1.2rem 1.6rem;
+  box-shadow: 0 16px 40px rgb(70 50 20 / 10%);
+}
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.2rem;
+  border-width: 0 22px 22px 0;
+  border-style: solid;
+  border-color: transparent #f4e4c8 transparent transparent;
 }
 
 .prompt { font-size: 2rem; font-weight: 700; margin: 0; }
@@ -182,3 +207,79 @@ input {
 }
 
 .status { color: #5c6570; }
+
+.scene { width: min(100%, 22rem); height: auto; display: block; margin-inline: auto; }
+.lead { margin: 0; text-align: center; font-weight: 700; color: #0a4f4f; }
+.sheet-name { margin: 0 0 0.3rem; color: #5c6570; font-size: 0.95rem; }
+.page-mark {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.9rem;
+  margin: 0;
+  color: #8a4a38;
+  line-height: 1.1;
+  text-align: center;
+}
+.page-mark b { display: block; font-size: 1.35rem; }
+.page-mark span { font-size: 0.72rem; font-weight: 700; }
+.door { width: 100%; }
+
+.welcome, .help { display: grid; gap: 0.85rem; text-align: center; }
+.welcome h1, .help h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.3rem); }
+.welcome p, .help .lead { margin: 0; }
+.welcome button, .welcome .button, .help .button { width: 100%; }
+
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; text-align: start; }
+.steps li {
+  border-radius: 20px;
+  padding: 0.85rem 0.95rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-items: center;
+}
+.steps b {
+  grid-row: span 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fffdf8;
+  font-size: 1.2rem;
+}
+.steps strong { font-size: 1.15rem; }
+.steps span { color: #3d4654; }
+.steps .sky { background: #dff3f2; }
+.steps .sun { background: #fff1d0; }
+.steps .paper { background: #fffdf8; border: 2px solid #eadcc8; }
+.steps .clay { background: #fde8e0; }
+.parent-card {
+  background: #fffdf8;
+  border-radius: 22px;
+  padding: 1rem 1.1rem;
+  text-align: start;
+  box-shadow: 0 10px 28px rgb(70 50 20 / 8%);
+}
+.parent-card h2 { margin: 0 0 0.4rem; }
+.parent-card p { margin: 0.4rem 0 0; }
+.quiet-note { color: #5c6570; margin: 0; }
+
+@media (min-width: 800px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+  .help, .welcome { width: min(42rem, 100%); margin-inline: auto; }
+}
+button.next { border-color: #0f6e6e; color: #0a4f4f; background: #f3fbfb; }
+.ios-note { margin: 0; color: #5c6570; text-align: center; }
+
+@media (min-width: 768px) {
+  .practice,
+  .welcome,
+  .help,
+  .sheets,
+  .editor,
+  .word-list {
+    width: min(34rem, 100%);
+    margin-inline: auto;
+  }
+}

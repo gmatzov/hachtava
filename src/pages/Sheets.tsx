@@ -1,13 +1,14 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { sortSheets } from "../domain/sheets";
 import { useStore, wordsOf } from "../store";
+import { BringFile } from "../ui/BringFile";
 import { showDate } from "../ui/copy";
-import { rejectLargeFile } from "../ui/device";
+import { DeskScene } from "../ui/Desk";
+import { isIos, needsInstallHint } from "../ui/device";
 
 export function Sheets() {
   const store = useStore();
   const [mode, setMode] = useState<"date" | "name">("date");
-  const file = useRef<HTMLInputElement>(null);
   const sheets = sortSheets(store.sheets, mode);
 
   async function create() {
@@ -35,30 +36,21 @@ export function Sheets() {
     URL.revokeObjectURL(url);
   }
 
-  async function incoming(chosen: File | undefined) {
-    if (!chosen) return;
-    const tooBig = rejectLargeFile(chosen.size);
-    if (tooBig) {
-      store.setNotice(tooBig);
-      return;
-    }
-    const text = await chosen.text();
-    const ok = await store.importBackup(text);
-    store.setNotice(ok ? "הדפים נוספו." : "הקובץ לא גיבוי, ושום דף לא משתנה.");
-  }
+  const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean };
+  const showIosNote = needsInstallHint({
+    ios: isIos(navigator.userAgent),
+    standalone: window.matchMedia("(display-mode: standalone)").matches || Boolean(navigatorWithStandalone.standalone),
+  });
 
   if (!store.ready) return <p className="status">רגע</p>;
 
   return (
     <section className="sheets">
-      <div className="toolbar">
-        <a className="button primary" href="#/">
-          תרגול
-        </a>
-        <button type="button" onClick={() => void create()}>
-          דף חדש
-        </button>
-      </div>
+      <DeskScene />
+      {showIosNote ? <p className="ios-note">באייפון: קודם שתף, ואז הוספה למסך הבית, ואז כותבים את המילים.</p> : null}
+      <button className="primary" type="button" onClick={() => void create()}>
+        דף חדש
+      </button>
       <div className="pair" role="group" aria-label="סדר הדפים">
         <button type="button" className={mode === "date" ? "on" : ""} onClick={() => setMode("date")}>
           תאריך
@@ -67,7 +59,7 @@ export function Sheets() {
           שם
         </button>
       </div>
-      {sheets.length === 0 ? <p className="prompt">עוד אין דפים. דף חדש מתחיל רשימה.</p> : null}
+      {sheets.length === 0 ? <p className="lead">עוד אין דפים. דף חדש מתחיל רשימה, או שמביאים קובץ.</p> : null}
       <ul className="sheet-list">
         {sheets.map((sheet) => (
           <li key={sheet.id}>
@@ -84,19 +76,7 @@ export function Sheets() {
         <button type="button" onClick={() => void share()}>
           גיבוי
         </button>
-        <button type="button" onClick={() => file.current?.click()}>
-          ייבוא
-        </button>
-        <input
-          ref={file}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(event) => {
-            void incoming(event.target.files?.[0]);
-            event.target.value = "";
-          }}
-        />
+        <BringFile />
       </div>
     </section>
   );

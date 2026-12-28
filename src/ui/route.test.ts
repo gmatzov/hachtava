@@ -12,5 +12,6 @@ describe("parseHash", () => {
     expect(parseHash("#/sheets")).toEqual({ screen: "sheets" });
     expect(parseHash("#/sheet/abc")).toEqual({ screen: "editor", sheetId: "abc" });
     expect(parseHash("#/sheet/abc/words")).toEqual({ screen: "words", sheetId: "abc" });
+    expect(parseHash("#/help")).toEqual({ screen: "help" });
   });
 });

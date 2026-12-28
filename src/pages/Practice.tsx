@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ended, go, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
 import { pickHebrew, loadVoices, playBlob, primeOutput, repeatGapMs, speakOnce, stopAudio, stopSound } from "../speech/speak";
 import { openSheet, useStore, wordsOf } from "../store";
+import { BringFile } from "../ui/BringFile";
 import { hearLabel, practiceCount, showDate, writePrompt } from "../ui/copy";
+import { DeskScene } from "../ui/Desk";
 
 export function Practice({ sheetId }: { sheetId: string | null }) {
   const store = useStore();
@@ -53,7 +55,7 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
         const stopped = { ...practiceRef.current, speaking: false, pass: 0 as const };
         practiceRef.current = stopped;
         setPractice(stopped);
-        store.setNotice("הדפדפן חסם את הקול. לחצו השמעה שוב.");
+        store.setNotice("הדפדפן חסם את הקול. לחצו שוב על מתחילים לשמוע.");
         return;
       }
       const again = ended(practiceRef.current);
@@ -88,23 +90,24 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
     playTwice(next.index);
   }
 
-  if (!store.ready) return <p className="status">רגע</p>;
-  if (!sheet) {
-    return (
-      <section className="empty">
-        <p>ההורה מכין דף.</p>
-        <a className="button primary" href="#/sheets">
-          להורה
-        </a>
-      </section>
-    );
+  async function writeWords() {
+    const id = sheet?.id ?? (await store.createSheet());
+    if (id) window.location.hash = `#/sheet/${id}`;
   }
-  if (list.length === 0) {
+
+  if (!store.ready) return <p className="status">רגע</p>;
+  if (!sheet || list.length === 0) {
     return (
-      <section className="empty">
-        <p>אין עדיין מילים.</p>
-        <a className="button" href={`#/sheet/${sheet.id}`}>
-          להורה
+      <section className="welcome">
+        <DeskScene />
+        <h1>עוד אין מילים</h1>
+        <p>כותבים את המילים של ההכתבה, או מביאים קובץ שמישהו שלח.</p>
+        <button className="primary" type="button" onClick={() => void writeWords()}>
+          כותבים מילים
+        </button>
+        <BringFile />
+        <a className="button" href="#/help">
+          הסבר
         </a>
       </section>
     );
@@ -115,11 +118,13 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
 
   return (
     <section className="practice">
-      <p className="count">
-        {practiceCount(practice.index, list.length)}
-        <span>{title}</span>
-      </p>
-      <div className="card" aria-live="polite">
+      <DeskScene />
+      <div className="card" aria-live="polite" aria-label={practiceCount(practice.index, list.length)}>
+        <p className="page-mark">
+          <b>{practice.index + 1}</b>
+          <span>מתוך {list.length}</span>
+        </p>
+        <p className="sheet-name">{title}</p>
         {word && practice.revealed ? (
           <p className="word">{word.text}</p>
         ) : (
@@ -141,11 +146,14 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
           <button type="button" disabled={practice.index === 0} onClick={() => move(-1)}>
             הַקּוֹדֵם
           </button>
-          <button type="button" disabled={practice.index >= list.length - 1} onClick={() => move(1)}>
+          <button className="next" type="button" disabled={practice.index >= list.length - 1} onClick={() => move(1)}>
             הַבָּא
           </button>
         </div>
       </div>
+      <a className="button door" href="#/sheets">
+        המילים של ההורה
+      </a>
     </section>
   );
 }

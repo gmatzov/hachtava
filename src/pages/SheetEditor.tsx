@@ -95,7 +95,7 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
       <div className="toolbar">
         <a href="#/sheets">הדפים</a>
         <a className="button primary" href={`#/practice/${sheet.id}`}>
-          תרגול
+          לשמוע
         </a>
       </div>
       <label>

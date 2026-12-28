@@ -1,5 +1,5 @@
 export function hearLabel(): string {
-  return "השמעה";
+  return "מתחילים לשמוע";
 }
 
 export function writePrompt(heard: boolean, last: boolean): string[] {
