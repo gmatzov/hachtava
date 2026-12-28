@@ -1,5 +1,9 @@
-export function hearLabel(heard: boolean): string {
-  return heard ? "עוד פעם" : "תשמע";
+export function hearLabel(): string {
+  return "השמעה";
+}
+
+export function writePrompt(heard: boolean, last: boolean): string[] {
+  return heard ? ["תִּכְתּוֹב עַל הַדַּף", last ? "סִיַּמְתָּ" : "אַחַר כָּךְ הַבָּא"] : ["תִּכְתּוֹב עַל הַדַּף"];
 }
 
 export function practiceCount(index: number, length: number): string {

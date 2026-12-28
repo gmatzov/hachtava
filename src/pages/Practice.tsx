@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { ended, go, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
-import { pickHebrew, loadVoices, playBlob, primeOutput, speakOnce, stopSound } from "../speech/speak";
+import { pickHebrew, loadVoices, playBlob, primeOutput, repeatGapMs, speakOnce, stopAudio, stopSound } from "../speech/speak";
 import { openSheet, useStore, wordsOf } from "../store";
-import { hearLabel, practiceCount, showDate } from "../ui/copy";
+import { hearLabel, practiceCount, showDate, writePrompt } from "../ui/copy";
 
 export function Practice({ sheetId }: { sheetId: string | null }) {
   const store = useStore();
   const sheet = sheetId ? store.sheets.find((item) => item.id === sheetId) ?? null : openSheet(store.sheets);
   const list = sheet ? wordsOf(store.words, sheet) : [];
   const [practice, setPractice] = useState<PracticeState>(() => initialPractice(list.length));
-  const [heard, setHeard] = useState(false);
+  const [guided, setGuided] = useState(false);
   const practiceRef = useRef(practice);
   const listRef = useRef(list);
   const run = useRef(0);
@@ -24,7 +24,7 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
     const next = initialPractice(list.length);
     practiceRef.current = next;
     setPractice(next);
-    setHeard(false);
+    setGuided(false);
     run.current += 1;
     stopSound();
   }, [sheet?.id, list.length]);
@@ -53,13 +53,15 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
         const stopped = { ...practiceRef.current, speaking: false, pass: 0 as const };
         practiceRef.current = stopped;
         setPractice(stopped);
-        store.setNotice("הדפדפן חסם את הקול. לחצו תשמע שוב.");
+        store.setNotice("הדפדפן חסם את הקול. לחצו השמעה שוב.");
         return;
       }
       const again = ended(practiceRef.current);
       practiceRef.current = again.state;
       setPractice(again.state);
       if (!again.speakAgain) return;
+      await new Promise((resolve) => window.setTimeout(resolve, repeatGapMs));
+      if (token !== run.current) return;
       const second = await once();
       if (token !== run.current) return;
       if (!second && !blob) {
@@ -71,7 +73,7 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
       const done = ended(practiceRef.current);
       practiceRef.current = done.state;
       setPractice(done.state);
-      setHeard(true);
+      setGuided(true);
     })();
   }
 
@@ -79,9 +81,10 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
     const next = go(practiceRef.current, delta);
     if (next.index === practiceRef.current.index) return;
     run.current += 1;
+    stopAudio();
     practiceRef.current = next;
     setPractice(next);
-    setHeard(false);
+    setGuided(false);
     playTwice(next.index);
   }
 
@@ -91,7 +94,7 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
       <section className="empty">
         <p>ההורה מכין דף.</p>
         <a className="button primary" href="#/sheets">
-          הכנה
+          להורה
         </a>
       </section>
     );
@@ -101,7 +104,7 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
       <section className="empty">
         <p>אין עדיין מילים.</p>
         <a className="button" href={`#/sheet/${sheet.id}`}>
-          הכנה
+          להורה
         </a>
       </section>
     );
@@ -117,21 +120,29 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
         <span>{title}</span>
       </p>
       <div className="card" aria-live="polite">
-        {word && practice.revealed ? <p className="word">{word.text}</p> : <p className="prompt">תכתוב על הדף</p>}
+        {word && practice.revealed ? (
+          <p className="word">{word.text}</p>
+        ) : (
+          writePrompt(guided, practice.index >= list.length - 1).map((line) => (
+            <p key={line} className={line.startsWith("תִּ") ? "prompt" : "after"}>
+              {line}
+            </p>
+          ))
+        )}
       </div>
       <div className="actions">
         <button className="primary" type="button" disabled={practice.speaking} onClick={() => void playTwice(practice.index)}>
-          {hearLabel(heard)}
+          {hearLabel()}
         </button>
         <button className="secondary" type="button" onClick={() => setPractice((state) => reveal(state))}>
           תראה את המילה
         </button>
         <div className="pair">
           <button type="button" disabled={practice.index === 0} onClick={() => move(-1)}>
-            הקודם
+            הַקּוֹדֵם
           </button>
           <button type="button" disabled={practice.index >= list.length - 1} onClick={() => move(1)}>
-            הבא
+            הַבָּא
           </button>
         </div>
       </div>

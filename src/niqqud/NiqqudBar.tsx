@@ -26,6 +26,7 @@ export function NiqqudBar({
   const letters = glyphs(text);
   const current = letters.find((glyph) => glyph.type === "letter" && glyph.index === selected);
   const base = current?.type === "letter" ? current.base : "";
+  const marks = current?.type === "letter" ? current.marks : "";
 
   return (
     <div className="niqqud">
@@ -47,22 +48,22 @@ export function NiqqudBar({
       </div>
       <div className="marks">
         {VOWELS.map((vowel) => (
-          <button key={vowel} type="button" onClick={() => onToggle("vowel", vowel)}>
+          <button key={vowel} type="button" className={marks.includes(vowel) ? "on" : undefined} aria-pressed={marks.includes(vowel)} onClick={() => onToggle("vowel", vowel)}>
             <b>{`א${vowel}`}</b>
             {NAMES[vowel]}
           </button>
         ))}
-        <button type="button" onClick={() => onToggle("dagesh", DAGESH)}>
+        <button type="button" className={marks.includes(DAGESH) ? "on" : undefined} aria-pressed={marks.includes(DAGESH)} onClick={() => onToggle("dagesh", DAGESH)}>
           <b>{`א${DAGESH}`}</b>
           דגש
         </button>
         {base === "ש" ? (
           <>
-            <button type="button" onClick={() => onToggle("shin", SHIN_DOT)}>
+            <button type="button" className={marks.includes(SHIN_DOT) ? "on" : undefined} aria-pressed={marks.includes(SHIN_DOT)} onClick={() => onToggle("shin", SHIN_DOT)}>
               <b>{`ש${SHIN_DOT}`}</b>
               שין
             </button>
-            <button type="button" onClick={() => onToggle("shin", SIN_DOT)}>
+            <button type="button" className={marks.includes(SIN_DOT) ? "on" : undefined} aria-pressed={marks.includes(SIN_DOT)} onClick={() => onToggle("shin", SIN_DOT)}>
               <b>{`ש${SIN_DOT}`}</b>
               שין שמאלית
             </button>

@@ -1,3 +1,6 @@
+export const childRate = 0.6;
+export const repeatGapMs = 1000;
+
 let currentAudio: HTMLAudioElement | null = null;
 let heldUtterance: SpeechSynthesisUtterance | null = null;
 let outputContext: AudioContext | null = null;
@@ -35,12 +38,15 @@ export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+export function stopAudio(): void {
+  if (!currentAudio) return;
+  currentAudio.pause();
+  currentAudio = null;
+}
+
 export function stopSound(): void {
   window.speechSynthesis?.cancel();
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
+  stopAudio();
 }
 
 export function speakOnce(text: string, voice: SpeechSynthesisVoice | null): Promise<boolean> {
@@ -48,7 +54,7 @@ export function speakOnce(text: string, voice: SpeechSynthesisVoice | null): Pro
   if (!synth) return Promise.resolve(false);
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "he-IL";
-  utterance.rate = 0.82;
+  utterance.rate = childRate;
   utterance.volume = 1;
   if (voice) utterance.voice = voice;
   heldUtterance = utterance;
@@ -67,8 +73,13 @@ export function speakOnce(text: string, voice: SpeechSynthesisVoice | null): Pro
       if (heldUtterance === utterance) heldUtterance = null;
       resolve(ok);
     };
+    let began = false;
+    utterance.onstart = () => {
+      began = true;
+    };
     utterance.onend = () => finish(true);
     utterance.onerror = (event) => finish(event.error === "interrupted");
+    window.setTimeout(() => finish(began), 8000);
   });
 }
 
@@ -78,12 +89,16 @@ export function playBlob(blob: Blob): Promise<void> {
   const audio = new Audio(url);
   currentAudio = audio;
   return new Promise((resolve) => {
+    let settled = false;
     const finish = () => {
+      if (settled) return;
+      settled = true;
       URL.revokeObjectURL(url);
       if (currentAudio === audio) currentAudio = null;
       resolve();
     };
     audio.onended = finish;
+    audio.onpause = finish;
     audio.onerror = finish;
     void audio.play().catch(finish);
   });

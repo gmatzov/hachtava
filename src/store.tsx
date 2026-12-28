@@ -11,10 +11,10 @@ type Store = {
   words: Word[];
   audio: (id: string | null) => Blob | null;
   createSheet: () => Promise<string>;
-  updateSheet: (sheet: Sheet) => Promise<void>;
+  updateSheet: (id: string, patch: { title?: string; dictationDate?: string }) => Promise<void>;
   deleteSheet: (id: string) => Promise<void>;
   addWord: (sheetId: string, text: string) => Promise<void>;
-  updateWord: (word: Word) => Promise<void>;
+  updateWord: (id: string, change: (word: Word) => Word) => Promise<void>;
   move: (sheetId: string, wordId: string, direction: -1 | 1) => Promise<void>;
   deleteWord: (word: Word) => Promise<void>;
   saveRecording: (word: Word, blob: Blob) => Promise<void>;
@@ -121,15 +121,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return sheet.id;
         });
       },
-      updateSheet(sheet) {
+      updateSheet(id, patch) {
         return enqueue(() =>
           keep(async () => {
-            const previous = sheetsRef.current.find((item) => item.id === sheet.id);
-            const parsed = previous && previous.title !== sheet.title ? dateFromTitle(sheet.title) : null;
+            const previous = sheetsRef.current.find((item) => item.id === id);
+            if (!previous) return;
+            const title = patch.title ?? previous.title;
+            const parsed = patch.title !== undefined && title !== previous.title ? dateFromTitle(title) : null;
             const next = {
-              ...(previous ?? sheet),
-              title: sheet.title,
-              dictationDate: parsed ?? sheet.dictationDate,
+              ...previous,
+              title,
+              dictationDate: parsed ?? patch.dictationDate ?? previous.dictationDate,
               updatedAt: new Date().toISOString(),
             };
             await putSheet(next);
@@ -174,11 +176,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }),
         );
       },
-      updateWord(word) {
+      updateWord(id, change) {
         return enqueue(() =>
           keep(async () => {
-            await putWord(word);
-            wordsRef.current = wordsRef.current.map((item) => (item.id === word.id ? word : item));
+            const current = wordsRef.current.find((item) => item.id === id);
+            if (!current) return;
+            const next = change(current);
+            await putWord(next);
+            wordsRef.current = wordsRef.current.map((item) => (item.id === id ? next : item));
             setWords(wordsRef.current);
           }),
         );

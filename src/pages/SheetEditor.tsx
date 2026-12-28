@@ -9,6 +9,8 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
   const sheet = store.sheets.find((item) => item.id === sheetId) ?? null;
   const list = sheet ? wordsOf(store.words, sheet) : [];
   const [draft, setDraft] = useState("");
+  const [title, setTitle] = useState(sheet?.title ?? "");
+  const seenSheet = useRef(sheet?.id ?? "");
   const [selected, setSelected] = useState<{ id: string; index: number } | null>(null);
   const [recording, setRecording] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -27,12 +29,20 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
     );
   }
 
-  function changeTitle(title: string) {
-    void store.updateSheet({ ...sheet!, title });
+  if (sheet && seenSheet.current !== sheet.id) {
+    seenSheet.current = sheet.id;
+    if (title !== sheet.title) setTitle(sheet.title);
+  }
+
+  const editing = sheet;
+
+  function changeTitle(value: string) {
+    setTitle(value);
+    void store.updateSheet(editing.id, { title: value });
   }
 
   function changeDate(dictationDate: string) {
-    void store.updateSheet({ ...sheet!, dictationDate });
+    void store.updateSheet(editing.id, { dictationDate });
   }
 
   async function add() {
@@ -44,7 +54,7 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
 
   function mark(word: Word, kind: "vowel" | "dagesh" | "shin", value: string) {
     const index = selected?.id === word.id ? selected.index : 0;
-    void store.updateWord({ ...word, text: toggleMarkAt(word.text, index, kind, value) });
+    void store.updateWord(word.id, (current) => ({ ...current, text: toggleMarkAt(current.text, index, kind, value) }));
   }
 
   async function record(word: Word) {
@@ -90,7 +100,7 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
       </div>
       <label>
         שם הדף
-        <input value={sheet.title} onChange={(event) => changeTitle(event.target.value)} placeholder="הכתבת החורף" />
+        <input value={title} onChange={(event) => changeTitle(event.target.value)} placeholder="הכתבת החורף" />
       </label>
       <label>
         תאריך
@@ -129,7 +139,7 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
               </button>
               {word.audioId ? (
                 <button type="button" onClick={() => void store.clearRecording(word)}>
-                  בלי הקלטה
+                  מחק הקלטה
                 </button>
               ) : null}
             </div>

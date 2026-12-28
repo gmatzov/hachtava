@@ -41,7 +41,7 @@ function Frame() {
         <a className="brand" href="#/">
           הַכְתָּבָה
         </a>
-        {route.screen === "practice" ? <a href="#/sheets">הכנה</a> : <a href="#/">תרגול</a>}
+        {route.screen === "practice" ? <a href="#/sheets">להורה</a> : <a href="#/">תרגול</a>}
       </header>
       {hint ? <p className="hint">קודם מוסיפים למסך הבית דרך שתף, ואז מכינים את המילים.</p> : null}
       {install ? (

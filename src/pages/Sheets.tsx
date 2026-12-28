@@ -82,7 +82,7 @@ export function Sheets() {
       </ul>
       <div className="pair">
         <button type="button" onClick={() => void share()}>
-          שיתוף
+          גיבוי
         </button>
         <button type="button" onClick={() => file.current?.click()}>
           ייבוא

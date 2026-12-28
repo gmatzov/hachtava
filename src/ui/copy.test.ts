@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { hearLabel, practiceCount, showDate } from "./copy";
+import { hearLabel, practiceCount, showDate, writePrompt } from "./copy";
 
 describe("practice copy", () => {
-  it("starts as hear and becomes replay after the reading finishes", () => {
-    expect(hearLabel(false)).toBe("תשמע");
-    expect(hearLabel(true)).toBe("עוד פעם");
+  it("keeps one hear label before and after the reading", () => {
+    expect(hearLabel()).toBe("השמעה");
+  });
+
+  it("tells the child to write, then what comes after the reading", () => {
+    expect(writePrompt(false, false)).toEqual(["תִּכְתּוֹב עַל הַדַּף"]);
+    expect(writePrompt(true, false)).toEqual(["תִּכְתּוֹב עַל הַדַּף", "אַחַר כָּךְ הַבָּא"]);
+    expect(writePrompt(true, true)).toEqual(["תִּכְתּוֹב עַל הַדַּף", "סִיַּמְתָּ"]);
   });
 
   it("counts words from one", () => {

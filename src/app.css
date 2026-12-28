@@ -110,6 +110,7 @@ header a:not(.brand) {
 }
 
 .prompt { font-size: 2rem; font-weight: 700; margin: 0; }
+.after { margin: 0.4rem 0 0; color: #5c6570; font-size: 1.35rem; font-weight: 700; }
 .word {
   font-size: clamp(2.8rem, 12vw, 4.6rem);
   line-height: 1.7;
