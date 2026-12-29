@@ -1,4 +1,4 @@
-import { toggleDagesh, toggleShin, toggleVowel } from "./niqqud";
+import { placeMark } from "./niqqud";
 
 const LETTER = /[\u05D0-\u05EA]/;
 const MARK = /[\u0591-\u05C7]/;
@@ -48,9 +48,7 @@ export function toggleMarkAt(
     .map((glyph) => {
       if (glyph.type === "gap") return glyph.text;
       if (glyph.index !== letterIndex) return glyph.base + glyph.marks;
-      const marks =
-        kind === "vowel" ? toggleVowel(glyph.marks, value) : kind === "dagesh" ? toggleDagesh(glyph.marks) : toggleShin(glyph.marks, value);
-      return glyph.base + marks;
+      return glyph.base + placeMark(glyph.base, glyph.marks, kind, value);
     })
     .join("");
 }

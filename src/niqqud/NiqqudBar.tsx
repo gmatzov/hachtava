@@ -1,4 +1,4 @@
-import { DAGESH, SHIN_DOT, SIN_DOT, VOWELS } from "../domain/niqqud";
+import { DAGESH, SHIN_DOT, SHIN_NAME, SIN_DOT, SIN_NAME, VOWELS } from "../domain/niqqud";
 import { glyphs } from "../domain/editWord";
 
 const NAMES: Record<string, string> = {
@@ -53,11 +53,11 @@ export function NiqqudBar({
           <>
             <button type="button" className={marks.includes(SHIN_DOT) ? "on" : undefined} aria-pressed={marks.includes(SHIN_DOT)} onClick={() => onToggle("shin", SHIN_DOT)}>
               <b>{`ש${SHIN_DOT}`}</b>
-              ימין
+              {SHIN_NAME}
             </button>
             <button type="button" className={marks.includes(SIN_DOT) ? "on" : undefined} aria-pressed={marks.includes(SIN_DOT)} onClick={() => onToggle("shin", SIN_DOT)}>
               <b>{`ש${SIN_DOT}`}</b>
-              שמאל
+              {SIN_NAME}
             </button>
           </>
         ) : null}

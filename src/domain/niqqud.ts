@@ -2,6 +2,8 @@ export const VOWELS = ["\u05B0", "\u05B4", "\u05B5", "\u05B6", "\u05B7", "\u05B8
 export const DAGESH = "\u05BC";
 export const SHIN_DOT = "\u05C1";
 export const SIN_DOT = "\u05C2";
+export const SHIN_NAME = "שין";
+export const SIN_NAME = "סין";
 
 const VOWEL_SET = new Set<string>(VOWELS);
 const MARK = /[\u0591-\u05C7]/;
@@ -36,6 +38,19 @@ export function toggleShin(marks: string, dot: string): string {
   const kept = Array.from(marks).filter((mark) => mark !== SHIN_DOT && mark !== SIN_DOT);
   if (!Array.from(marks).includes(dot)) kept.push(dot);
   return orderMarks(kept.join(""));
+}
+
+export function placeMark(base: string, marks: string, kind: "vowel" | "dagesh" | "shin", value: string): string {
+  if (base === "ו" && kind === "dagesh") {
+    if (Array.from(marks).includes(DAGESH)) return orderMarks(Array.from(marks).filter((mark) => mark !== DAGESH).join(""));
+    const kept = Array.from(marks).filter((mark) => !VOWEL_SET.has(mark));
+    kept.push(DAGESH);
+    return orderMarks(kept.join(""));
+  }
+  if (base === "ו" && kind === "vowel") return toggleVowel(Array.from(marks).filter((mark) => mark !== DAGESH).join(""), value);
+  if (kind === "vowel") return toggleVowel(marks, value);
+  if (kind === "dagesh") return toggleDagesh(marks);
+  return toggleShin(marks, value);
 }
 
 export function splitLetters(text: string): Letter[] {

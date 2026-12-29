@@ -220,7 +220,7 @@ input {
 .letter { min-width: 48px; font-size: 1.7rem; line-height: 1.6; padding-top: 0.35em; }
 .marks { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .marks button { display: grid; min-width: 4.5rem; padding: 0.35rem 0.4rem; line-height: 1.2; }
-.marks b { font-size: 1.9rem; font-weight: 700; line-height: 1.7; padding-top: 0.15em; }
+.marks b { font-size: 1.9rem; font-weight: 400; line-height: 1.8; padding-top: 0.2em; }
 .marks button.dot b { font-size: 2.1rem; }
 
 .word-list pre {

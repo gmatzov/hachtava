@@ -46,7 +46,9 @@ describe("spokenText", () => {
     expect(spokenText(uchel)).toBe(uchel);
     expect(spokenText(`או${QUBUTS}כל`)).toBe("אוכל");
     expect(spokenText("חתול")).toBe("חתול");
-    expect(spokenText(`כ${SEGOL}ל${SEGOL}ב`)).toBe(`כ${SEGOL}ל${SEGOL}ב`);
+    expect(spokenText("כלב")).toBe("כלב");
+    expect(spokenText(`כ${SEGOL}ל${SEGOL}ב`)).toBe(`כ${SEGOL}${DAGESH}ל${SEGOL}ב`);
+    expect(spokenText(`ס${TSERE}פ${SEGOL}ר`)).toBe(`ס${TSERE}פ${SEGOL}ר`);
   });
 
   it("cleans each word on its own and keeps a shin dot", () => {

@@ -1,11 +1,12 @@
 import { glyphs, type Glyph } from "./editWord";
+import { DAGESH, orderMarks } from "./niqqud";
 
-// Carmit reads an unpointed word from its dictionary, and it reads a fully pointed word.
-// A partial mark, such as the qamats in חָתול, makes the tav sound distorted.
-// The mark stays on the letter the child sees. Only the spoken text drops it.
+// An unpointed word stays with Carmit's dictionary reading.
+// A vowel on the first ב, כ, or פ needs the inner dot, or כלב is said wrong.
+// The dot stays on the letter the parent sees. Speech adds it only when a vowel is already there.
 
 const VOWEL = /[\u05B0-\u05BB]/;
-const DAGESH = "\u05BC";
+const INITIAL_STOP = new Set(["ב", "כ", "פ"]);
 
 function carriesVowel(base: string, marks: string): boolean {
   if (VOWEL.test(marks)) return true;
@@ -20,17 +21,37 @@ function fullyPointed(letters: Array<Extract<Glyph, { type: "letter" }>>): boole
   });
 }
 
-function speakWord(text: string): string {
+function withInitialDagesh(text: string): string {
   const parts = glyphs(text);
   const letters = parts.filter((glyph) => glyph.type === "letter");
-  if (fullyPointed(letters)) return text;
+  const first = letters[0];
+  const pointed = letters.some((letter) => VOWEL.test(letter.marks));
+  if (!pointed || !first || !INITIAL_STOP.has(first.base) || !VOWEL.test(first.marks) || first.marks.includes(DAGESH)) return text;
+  let placed = false;
   return parts
     .map((glyph) => {
       if (glyph.type === "gap") return glyph.text;
-      const marks = Array.from(glyph.marks).filter((mark) => !VOWEL.test(mark)).join("");
-      return glyph.base + marks;
+      if (placed || glyph.base !== first.base || glyph.marks !== first.marks) return glyph.base + glyph.marks;
+      placed = true;
+      return glyph.base + orderMarks(glyph.marks + DAGESH);
     })
     .join("");
+}
+
+function speakWord(text: string): string {
+  const parts = glyphs(text);
+  const letters = parts.filter((glyph) => glyph.type === "letter");
+  if (!letters.some((letter) => VOWEL.test(letter.marks) || letter.marks.length > 0)) return text;
+  const spoken = fullyPointed(letters)
+    ? text
+    : parts
+        .map((glyph) => {
+          if (glyph.type === "gap") return glyph.text;
+          const marks = Array.from(glyph.marks).filter((mark) => !VOWEL.test(mark)).join("");
+          return glyph.base + marks;
+        })
+        .join("");
+  return withInitialDagesh(spoken);
 }
 
 export function spokenText(text: string): string {
