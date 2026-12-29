@@ -27,6 +27,8 @@ export function NiqqudBar({
   const current = letters.find((glyph) => glyph.type === "letter" && glyph.index === selected);
   const base = current?.type === "letter" ? current.base : "";
   const marks = current?.type === "letter" ? current.marks : "";
+  const shown = base || "א";
+  const dageshName = base === "ו" ? "שורוק" : "דגש";
 
   return (
     <div className="niqqud">
@@ -47,28 +49,33 @@ export function NiqqudBar({
         )}
       </div>
       <div className="marks">
-        {VOWELS.map((vowel) => (
-          <button key={vowel} type="button" className={marks.includes(vowel) ? "on" : undefined} aria-pressed={marks.includes(vowel)} onClick={() => onToggle("vowel", vowel)}>
-            <b>{`א${vowel}`}</b>
-            {NAMES[vowel]}
-          </button>
-        ))}
-        <button type="button" className={marks.includes(DAGESH) ? "on" : undefined} aria-pressed={marks.includes(DAGESH)} onClick={() => onToggle("dagesh", DAGESH)}>
-          <b>{`א${DAGESH}`}</b>
-          דגש
-        </button>
         {base === "ש" ? (
           <>
             <button type="button" className={marks.includes(SHIN_DOT) ? "on" : undefined} aria-pressed={marks.includes(SHIN_DOT)} onClick={() => onToggle("shin", SHIN_DOT)}>
               <b>{`ש${SHIN_DOT}`}</b>
-              שין
+              ימין
             </button>
             <button type="button" className={marks.includes(SIN_DOT) ? "on" : undefined} aria-pressed={marks.includes(SIN_DOT)} onClick={() => onToggle("shin", SIN_DOT)}>
               <b>{`ש${SIN_DOT}`}</b>
-              שין שמאלית
+              שמאל
             </button>
           </>
         ) : null}
+        {VOWELS.map((vowel) => (
+          <button key={vowel} type="button" className={marks.includes(vowel) ? "on" : undefined} aria-pressed={marks.includes(vowel)} onClick={() => onToggle("vowel", vowel)}>
+            <b>{`${shown}${vowel}`}</b>
+            {NAMES[vowel]}
+          </button>
+        ))}
+        <button
+          type="button"
+          className={marks.includes(DAGESH) ? "on dot" : "dot"}
+          aria-pressed={marks.includes(DAGESH)}
+          onClick={() => onToggle("dagesh", DAGESH)}
+        >
+          <b>{`${base || "ב"}${DAGESH}`}</b>
+          {dageshName}
+        </button>
       </div>
     </div>
   );

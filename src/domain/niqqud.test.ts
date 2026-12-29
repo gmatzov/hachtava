@@ -23,6 +23,11 @@ describe("niqqud", () => {
     expect(toggleShin(toggleShin("", SHIN), SIN)).toBe(SIN);
   });
 
+  it("keeps the vowel before the dagesh so the dot stays inside the letter", () => {
+    expect(toggleVowel(DAGESH, QAMATS)).toBe(QAMATS + DAGESH);
+    expect(toggleShin(QAMATS + DAGESH, SHIN)).toBe(QAMATS + DAGESH + SHIN);
+  });
+
   it("splits a word into letters and marks", () => {
     const letters = splitLetters("שָׁלוֹם");
     expect(letters.map((letter) => letter.base)).toEqual(["ש", "ל", "ו", "ם"]);

@@ -8,23 +8,34 @@ const MARK = /[\u0591-\u05C7]/;
 
 export type Letter = { base: string; marks: string };
 
+function rank(mark: string): number {
+  if (mark === SHIN_DOT || mark === SIN_DOT) return 3;
+  if (mark === DAGESH) return 2;
+  return 1;
+}
+
+export function orderMarks(marks: string): string {
+  return Array.from(marks)
+    .sort((a, b) => rank(a) - rank(b) || a.charCodeAt(0) - b.charCodeAt(0))
+    .join("");
+}
+
 export function toggleVowel(marks: string, vowel: string): string {
   const kept = Array.from(marks).filter((mark) => !VOWEL_SET.has(mark));
   if (!Array.from(marks).includes(vowel)) kept.push(vowel);
-  return kept.join("");
+  return orderMarks(kept.join(""));
 }
 
 export function toggleDagesh(marks: string): string {
-  if (Array.from(marks).includes(DAGESH)) {
-    return Array.from(marks).filter((mark) => mark !== DAGESH).join("");
-  }
-  return marks + DAGESH;
+  const without = Array.from(marks).filter((mark) => mark !== DAGESH);
+  const next = Array.from(marks).includes(DAGESH) ? without : [...without, DAGESH];
+  return orderMarks(next.join(""));
 }
 
 export function toggleShin(marks: string, dot: string): string {
   const kept = Array.from(marks).filter((mark) => mark !== SHIN_DOT && mark !== SIN_DOT);
   if (!Array.from(marks).includes(dot)) kept.push(dot);
-  return kept.join("");
+  return orderMarks(kept.join(""));
 }
 
 export function splitLetters(text: string): Letter[] {

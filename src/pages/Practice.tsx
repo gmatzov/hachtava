@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ended, go, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
+import { ended, go, hide, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
 import { pickHebrew, loadVoices, playBlob, primeOutput, repeatGapMs, speakOnce, stopAudio, stopSound } from "../speech/speak";
 import { openSheet, useStore, wordsOf } from "../store";
 import { BringFile } from "../ui/BringFile";
-import { hearLabel, practiceCount, showDate, writePrompt } from "../ui/copy";
+import { hearLabel, practiceCount, revealLabel, showDate, writePrompt } from "../ui/copy";
 import { DeskScene } from "../ui/Desk";
 
 export function Practice({ sheetId }: { sheetId: string | null }) {
@@ -139,8 +139,12 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
         <button className="primary" type="button" disabled={practice.speaking} onClick={() => void playTwice(practice.index)}>
           {hearLabel()}
         </button>
-        <button className="secondary" type="button" onClick={() => setPractice((state) => reveal(state))}>
-          תראה את המילה
+        <button
+          className="secondary"
+          type="button"
+          onClick={() => setPractice((state) => (state.revealed ? hide(state) : reveal(state)))}
+        >
+          {revealLabel(practice.revealed)}
         </button>
         <div className="pair">
           <button type="button" disabled={practice.index === 0} onClick={() => move(-1)}>

@@ -2,6 +2,10 @@ export function hearLabel(): string {
   return "מתחילים לשמוע";
 }
 
+export function revealLabel(revealed: boolean): string {
+  return revealed ? "תסתיר את המילה" : "תראה את המילה";
+}
+
 export function writePrompt(heard: boolean, last: boolean): string[] {
   return heard ? ["תִּכְתּוֹב עַל הַדַּף", last ? "סִיַּמְתָּ" : "אַחַר כָּךְ הַבָּא"] : ["תִּכְתּוֹב עַל הַדַּף"];
 }

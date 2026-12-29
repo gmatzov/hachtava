@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ended, go, initialPractice, reveal, startSpeak } from "./practice";
+import { ended, go, hide, initialPractice, reveal, startSpeak } from "./practice";
 
 describe("practice", () => {
   it("starts hidden on the first word", () => {
@@ -33,5 +33,9 @@ describe("practice", () => {
     expect(go(initialPractice(3), -1).index).toBe(0);
     expect(go(initialPractice(3), 1).index).toBe(1);
     expect(go({ ...initialPractice(3), index: 2 }, 1).index).toBe(2);
+  });
+
+  it("hides a word that was just shown", () => {
+    expect(hide(reveal(initialPractice(2))).revealed).toBe(false);
   });
 });
