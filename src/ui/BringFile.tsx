@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useStore } from "../store";
+import { importFileLabel } from "./copy";
 import { rejectLargeFile } from "./device";
 
 export function BringFile({ prominent = false }: { prominent?: boolean }) {
@@ -21,7 +22,7 @@ export function BringFile({ prominent = false }: { prominent?: boolean }) {
   return (
     <>
       <button className={prominent ? "primary" : undefined} type="button" onClick={() => file.current?.click()}>
-        מביאים קובץ
+        {importFileLabel()}
       </button>
       <input
         ref={file}

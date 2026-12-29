@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useStore, wordsOf } from "../store";
+import { sheetHeading } from "../ui/copy";
 
 export function WordList({ sheetId }: { sheetId: string }) {
   const store = useStore();
@@ -34,7 +35,7 @@ export function WordList({ sheetId }: { sheetId: string }) {
   return (
     <section className="word-list">
       <a href={`#/sheet/${sheet.id}`}>חזרה לדף</a>
-      <h2>{sheet.title.trim() || "בלי שם"}</h2>
+      <h2>{sheetHeading(sheet.title, sheet.dictationDate)}</h2>
       <pre ref={text}>{lines.map((word) => word.text).join("\n")}</pre>
       <button className="primary" type="button" onClick={() => void copy()}>
         העתקה

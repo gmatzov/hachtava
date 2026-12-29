@@ -4,7 +4,7 @@ import { spokenText } from "../domain/spokenText";
 import { pickHebrew, loadVoices, playBlob, primeOutput, repeatGapMs, speakOnce, stopAudio, stopSound } from "../speech/speak";
 import { openSheet, useStore, wordsOf } from "../store";
 import { BringFile } from "../ui/BringFile";
-import { editReturnLabel, hearLabel, practiceCount, revealLabel, showDate, writePrompt } from "../ui/copy";
+import { editReturnLabel, emptyWordsText, emptyWordsTitle, hearLabel, practiceCount, revealLabel, sheetHeading, writePrompt, writeWordsLabel } from "../ui/copy";
 import { DeskScene } from "../ui/Desk";
 
 export function Practice({ sheetId }: { sheetId: string | null }) {
@@ -101,21 +101,18 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
     return (
       <section className="welcome">
         <DeskScene />
-        <h1>עוד אין מילים</h1>
-        <p>כותבים את המילים של ההכתבה, או מביאים קובץ שמישהו שלח.</p>
+        <h1>{emptyWordsTitle()}</h1>
+        <p>{emptyWordsText()}</p>
         <button className="primary" type="button" onClick={() => void writeWords()}>
-          כותבים מילים
+          {writeWordsLabel()}
         </button>
         <BringFile />
-        <a className="button" href="#/help">
-          הסבר
-        </a>
       </section>
     );
   }
 
   const word = list[practice.index];
-  const title = sheet.title.trim() || showDate(sheet.dictationDate);
+  const title = sheetHeading(sheet.title, sheet.dictationDate);
 
   return (
     <section className="practice">

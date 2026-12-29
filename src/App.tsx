@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Help } from "./pages/Help";
+import { FileHelp, Help } from "./pages/Help";
 import { Practice } from "./pages/Practice";
 import { SheetEditor } from "./pages/SheetEditor";
 import { Sheets } from "./pages/Sheets";
 import { WordList } from "./pages/WordList";
 import { StoreProvider, useStore } from "./store";
-import { parseHash, type Route } from "./ui/route";
+import { dictationLabel, helpLabel, pagesLabel } from "./ui/copy";
+import { dictationHref, parseHash, tabOf, type Route } from "./ui/route";
 
 function useRoute(): Route {
   const [hash, setHash] = useState(() => window.location.hash);
@@ -20,23 +21,14 @@ function useRoute(): Route {
 function Frame() {
   const route = useRoute();
   const store = useStore();
+  const tab = tabOf(route);
 
   return (
     <div className="shell">
       <header>
-        <a className="brand" href="#/">
+        <a className="brand" href={dictationHref(route)}>
           הַכְתָּבָה
         </a>
-        <nav>
-          {route.screen === "practice" ? null : (
-            <a href="#/">לשמוע</a>
-          )}
-          {route.screen === "help" ? null : (
-            <a className="help" href="#/help">
-              הסבר
-            </a>
-          )}
-        </nav>
       </header>
       {store.notice ? (
         <p className="notice" role="status">
@@ -47,7 +39,18 @@ function Frame() {
       {route.screen === "sheets" ? <Sheets /> : null}
       {route.screen === "editor" ? <SheetEditor sheetId={route.sheetId} /> : null}
       {route.screen === "words" ? <WordList sheetId={route.sheetId} /> : null}
-      {route.screen === "help" ? <Help /> : null}
+      {route.screen === "help" ? (route.topic === "file" ? <FileHelp /> : <Help />) : null}
+      <nav className="tabbar" aria-label="מסכים">
+        <a href={dictationHref(route)} className={tab === "practice" ? "on" : ""} aria-current={tab === "practice" ? "page" : undefined}>
+          {dictationLabel()}
+        </a>
+        <a href="#/sheets" className={tab === "sheets" ? "on" : ""} aria-current={tab === "sheets" ? "page" : undefined}>
+          {pagesLabel()}
+        </a>
+        <a href="#/help" className={tab === "help" ? "on" : ""} aria-current={tab === "help" ? "page" : undefined}>
+          {helpLabel()}
+        </a>
+      </nav>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import type { Word } from "../domain/sheets";
 import { NiqqudBar } from "../niqqud/NiqqudBar";
 import { pickHebrew, primeOutput, speakOnce } from "../speech/speak";
 import { useStore, wordsOf } from "../store";
-import { hearWordLabel, moveWordLabel } from "../ui/copy";
+import { allWordsLabel, hearWordLabel, moveWordLabel, pagesLabel, sheetNameLabel, sheetTitlePlaceholder, toDictationLabel, wordFieldLabel, wordPlaceholder } from "../ui/copy";
 
 export function SheetEditor({ sheetId }: { sheetId: string }) {
   const store = useStore();
@@ -26,7 +26,7 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
       <section className="empty">
         <p>הדף לא נמצא.</p>
         <a className="button" href="#/sheets">
-          לדפים
+          {pagesLabel()}
         </a>
       </section>
     );
@@ -109,15 +109,12 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
 
   return (
     <section className="editor">
-      <div className="toolbar">
-        <a href="#/sheets">הדפים</a>
-        <a className="button primary" href={`#/practice/${sheet.id}`}>
-          לשמוע
-        </a>
-      </div>
+      <a className="button primary" href={`#/practice/${sheet.id}`}>
+        {toDictationLabel()}
+      </a>
       <label>
-        שם הדף
-        <input value={title} onChange={(event) => changeTitle(event.target.value)} placeholder="הכתבת החורף" />
+        {sheetNameLabel()}
+        <input value={title} onChange={(event) => changeTitle(event.target.value)} placeholder={sheetTitlePlaceholder()} />
       </label>
       <label>
         תאריך
@@ -182,15 +179,15 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
         }}
       >
         <label>
-          מילה
-          <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="חתול" />
+          {wordFieldLabel()}
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={wordPlaceholder()} />
         </label>
         <button className="primary" type="submit">
           הוסף
         </button>
       </form>
       <a className="button" href={`#/sheet/${sheet.id}/words`}>
-        כל המילים
+        {allWordsLabel()}
       </a>
       {confirmDelete ? (
         <div className="confirm">

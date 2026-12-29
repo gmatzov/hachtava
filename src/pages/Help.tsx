@@ -1,20 +1,15 @@
+import { helpBackLabel, helpFileLink, pagesLabel, toDictationLabel } from "../ui/copy";
 import { DeskScene } from "../ui/Desk";
-
-const STEPS = [
-  { n: "1", tone: "sky", title: "לשמוע", text: "לוחצים ושומעים את המילה. היא נשארת מוסתרת." },
-  { n: "2", tone: "sun", title: "כותבים על הדף", text: "כותבים בעיפרון על נייר, כמו בכיתה." },
-  { n: "3", tone: "paper", title: "תראה את המילה", text: "אחרי שכתבתם, רואים את כל המילה." },
-  { n: "4", tone: "clay", title: "הבא", text: "עוברים למילה הבאה. שומעים אותה מחדש." },
-];
+import { fileHelpLead, fileHelpSteps, fileHelpTitle, helpLead, helpTitle, parentHelpText, parentHelpTitle, practiceSteps } from "../ui/helpCopy";
 
 export function Help() {
   return (
     <section className="help">
       <DeskScene />
-      <h1>איך יושבים להכתבה</h1>
-      <p className="lead">שומעים מילה אחת, כותבים אותה על נייר, ורק אחר כך מסתכלים.</p>
+      <h1>{helpTitle()}</h1>
+      <p className="lead">{helpLead()}</p>
       <ol className="steps">
-        {STEPS.map((step) => (
+        {practiceSteps().map((step) => (
           <li key={step.n} className={step.tone}>
             <b>{step.n}</b>
             <strong>{step.title}</strong>
@@ -23,13 +18,39 @@ export function Help() {
         ))}
       </ol>
       <article className="parent-card">
-        <h2>ההורה מכין</h2>
-        <p>כותבים את המילים של המורה. אפשר להוסיף ניקוד על אות, ואם הקול של הטלפון לא נכון — מקליטים את המילה.</p>
-        <p>גיבוי שולח קובץ אחד. מביאים קובץ מוסיף דפים, ולא מוחק מה שכבר שמור.</p>
+        <h2>{parentHelpTitle()}</h2>
+        <p>{parentHelpText()}</p>
+        <a className="more-help" href="#/help/file">
+          {helpFileLink()}
+        </a>
       </article>
       <p className="quiet-note">באייפון: קודם שתף, ואז הוספה למסך הבית. המילים נשמרות שם, במכשיר.</p>
       <a className="button primary" href="#/">
-        לשמוע
+        {toDictationLabel()}
+      </a>
+    </section>
+  );
+}
+
+export function FileHelp() {
+  return (
+    <section className="help">
+      <a className="back" href="#/help">
+        {helpBackLabel()}
+      </a>
+      <h1>{fileHelpTitle()}</h1>
+      <p className="lead">{fileHelpLead()}</p>
+      <ol className="steps">
+        {fileHelpSteps().map((step, index) => (
+          <li key={step.title} className={index === 0 ? "sky" : index === 1 ? "sun" : "paper"}>
+            <b>{index + 1}</b>
+            <strong>{step.title}</strong>
+            <span>{step.text}</span>
+          </li>
+        ))}
+      </ol>
+      <a className="button" href="#/sheets">
+        {pagesLabel()}
       </a>
     </section>
   );

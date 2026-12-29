@@ -2,9 +2,23 @@ import { useState } from "react";
 import { sortSheets } from "../domain/sheets";
 import { useStore, wordsOf } from "../store";
 import { BringFile } from "../ui/BringFile";
-import { showDate } from "../ui/copy";
-import { DeskScene } from "../ui/Desk";
+import {
+  dictationLabel,
+  editPageLabel,
+  emptyPagesText,
+  existingPagesLabel,
+  exportFileLabel,
+  fileNote,
+  helpFileLink,
+  newPageLabel,
+  pagesLabel,
+  pagesLead,
+  sheetHeading,
+  showDate,
+  wordCountLabel,
+} from "../ui/copy";
 import { isIos, needsInstallHint } from "../ui/device";
+import { fileHelpTitle } from "../ui/helpCopy";
 
 export function Sheets() {
   const store = useStore();
@@ -46,38 +60,58 @@ export function Sheets() {
 
   return (
     <section className="sheets">
-      <DeskScene />
       {showIosNote ? <p className="ios-note">באייפון: קודם שתף, ואז הוספה למסך הבית, ואז כותבים את המילים.</p> : null}
+      <h1>{pagesLabel()}</h1>
+      <p className="lead">{pagesLead()}</p>
       <button className="primary" type="button" onClick={() => void create()}>
-        דף חדש
+        {newPageLabel()}
       </button>
-      <div className="pair" role="group" aria-label="סדר הדפים">
-        <button type="button" className={mode === "date" ? "on" : ""} onClick={() => setMode("date")}>
-          תאריך
-        </button>
-        <button type="button" className={mode === "name" ? "on" : ""} onClick={() => setMode("name")}>
-          שם
-        </button>
-      </div>
-      {sheets.length === 0 ? <p className="lead">עוד אין דפים. דף חדש מתחיל רשימה, או שמביאים קובץ.</p> : null}
+      <article className="parent-card file-card">
+        <h2>{fileHelpTitle()}</h2>
+        <div className="pair">
+          <button type="button" onClick={() => void share()}>
+            {exportFileLabel()}
+          </button>
+          <BringFile />
+        </div>
+        <p>{fileNote()}</p>
+        <a className="more-help" href="#/help/file">
+          {helpFileLink()}
+        </a>
+      </article>
+      <h2>{existingPagesLabel()}</h2>
+      {sheets.length > 1 ? (
+        <div className="pair" role="group" aria-label="סדר הדפים">
+          <button type="button" className={mode === "date" ? "on" : ""} onClick={() => setMode("date")}>
+            תאריך
+          </button>
+          <button type="button" className={mode === "name" ? "on" : ""} onClick={() => setMode("name")}>
+            שם
+          </button>
+        </div>
+      ) : null}
+      {sheets.length === 0 ? <p className="status">{emptyPagesText()}</p> : null}
       <ul className="sheet-list">
-        {sheets.map((sheet) => (
-          <li key={sheet.id}>
-            <a href={`#/sheet/${sheet.id}`}>
-              <strong>{sheet.title.trim() || "בלי שם"}</strong>
-              <span>
-                {showDate(sheet.dictationDate)} · {wordsOf(store.words, sheet).length} מילים
-              </span>
-            </a>
-          </li>
-        ))}
+        {sheets.map((sheet) => {
+          const named = sheet.title.trim().length > 0;
+          return (
+            <li key={sheet.id} className="sheet-row">
+              <p>
+                <strong>{sheetHeading(sheet.title, sheet.dictationDate)}</strong>
+                <span>{named ? `${showDate(sheet.dictationDate)} · ` : ""}{wordCountLabel(wordsOf(store.words, sheet).length)}</span>
+              </p>
+              <div className="pair">
+                <a className="button" href={`#/practice/${sheet.id}`}>
+                  {dictationLabel()}
+                </a>
+                <a className="button" href={`#/sheet/${sheet.id}`}>
+                  {editPageLabel()}
+                </a>
+              </div>
+            </li>
+          );
+        })}
       </ul>
-      <div className="pair">
-        <button type="button" onClick={() => void share()}>
-          גיבוי
-        </button>
-        <BringFile />
-      </div>
     </section>
   );
 }

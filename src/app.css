@@ -61,7 +61,7 @@ a.on { border-color: #0f6e6e; background: #e7f3f3; }
 .shell {
   width: min(44rem, 100%);
   margin-inline: auto;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+  padding: max(1rem, env(safe-area-inset-top)) 1rem calc(6.2rem + env(safe-area-inset-bottom));
 }
 
 header {
@@ -78,20 +78,33 @@ header {
   text-decoration: none;
 }
 
-header nav { display: flex; gap: 0.4rem; flex: none; flex-wrap: nowrap; }
-header nav a {
+.tabbar {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(44rem, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem calc(0.45rem + env(safe-area-inset-bottom));
+  background: #fffdf8;
+  border-top: 2px solid #eadcc8;
+  box-shadow: 0 -10px 24px rgb(70 50 20 / 8%);
+}
+.tabbar a {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 2px solid transparent;
   color: #0a4f4f;
   font-weight: 700;
   text-decoration: none;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.85rem;
-  border-radius: 999px;
-  background: #fffdf8;
-  border: 2px solid #e4d2b8;
 }
-header nav a.help { background: #fff1d0; border-color: #f0b429; }
+.tabbar a.on { background: #0f6e6e; border-color: #0f6e6e; color: #fffdf8; }
 
 .hint,
 .notice {
@@ -165,19 +178,37 @@ input {
 
 .words,
 .sheet-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; }
-.words li,
-.sheet-list a {
+.words li {
   background: #fffdf8;
   border-radius: 16px;
   padding: 0.8rem;
 }
-.sheet-list a {
+.sheet-row {
+  background: #fffdf8;
+  border-radius: 16px;
+  padding: 0.85rem;
   display: grid;
-  color: inherit;
-  text-decoration: none;
-  min-height: 48px;
+  gap: 0.6rem;
 }
-.sheet-list span { color: #5c6570; }
+.sheet-row p { margin: 0; display: grid; }
+.sheet-row span { color: #5c6570; font-weight: 400; }
+.sheet-row .pair a { width: 100%; }
+.sheets h1 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.7rem, 5vw, 2.2rem);
+}
+.sheets h2 { margin: 0.2rem 0 0; font-size: 1.2rem; }
+.editor > a.primary { width: 100%; }
+.more-help {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: #0a4f4f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 
 .word-text {
   width: 100%;
@@ -237,6 +268,7 @@ input {
 .status { color: #5c6570; }
 
 .scene { width: min(100%, 22rem); height: auto; display: block; margin-inline: auto; }
+.practice .scene { width: min(100%, 11rem); }
 .lead { margin: 0; text-align: center; font-weight: 700; color: #0a4f4f; }
 .sheet-name { margin: 0 0 0.3rem; color: #5c6570; font-size: 0.95rem; }
 .page-mark {
@@ -300,6 +332,10 @@ input {
 }
 .parent-card h2 { margin: 0 0 0.4rem; }
 .parent-card p { margin: 0.4rem 0 0; }
+.parent-card.file-card { display: grid; gap: 0.7rem; }
+.parent-card.file-card h2,
+.parent-card.file-card p { margin: 0; }
+.parent-card.file-card .pair > button { width: 100%; }
 .quiet-note { color: #5c6570; margin: 0; }
 
 @media (min-width: 800px) {
