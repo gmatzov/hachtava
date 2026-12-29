@@ -45,10 +45,12 @@ export function toggleMarkAt(
   value: string,
 ): string {
   return glyphs(text)
-    .map((glyph) => {
+    .map((glyph, position, all) => {
       if (glyph.type === "gap") return glyph.text;
       if (glyph.index !== letterIndex) return glyph.base + glyph.marks;
-      return glyph.base + placeMark(glyph.base, glyph.marks, kind, value);
+      const next = all[position + 1];
+      const wordFinal = next === undefined || next.type === "gap";
+      return glyph.base + placeMark(glyph.base, glyph.marks, kind, value, wordFinal);
     })
     .join("");
 }

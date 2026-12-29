@@ -16,6 +16,12 @@ describe("editWord", () => {
     expect(toggleMarkAt(marked, 1, "vowel", QAMATS)).toBe("כלב");
   });
 
+  it("puts mapiq only on a he that ends the word", () => {
+    expect(toggleMarkAt("אהבה", 3, "dagesh", DAGESH)).toBe(`אהבה${DAGESH}`);
+    expect(toggleMarkAt("אהבה", 1, "dagesh", DAGESH)).toBe("אהבה");
+    expect(toggleMarkAt("לה בית", 1, "dagesh", DAGESH)).toBe(`לה${DAGESH} בית`);
+  });
+
   it("splits letters without dropping the gap", () => {
     const gaps = glyphs("שלום עולם").flatMap((glyph) => (glyph.type === "gap" ? [glyph.text] : []));
     const letters = glyphs("שלום").flatMap((glyph) => (glyph.type === "letter" ? [glyph] : []));
