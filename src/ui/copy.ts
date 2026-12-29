@@ -2,6 +2,10 @@ export function hearLabel(): string {
   return "מתחילים לשמוע";
 }
 
+export function editReturnLabel(): string {
+  return "חזרה לדף העריכה";
+}
+
 export function revealLabel(revealed: boolean): string {
   return revealed ? "תסתיר את המילה" : "תראה את המילה";
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { ended, go, hide, initialPractice, reveal, startSpeak, type Practice as PracticeState } from "../domain/practice";
+import { spokenText } from "../domain/spokenText";
 import { pickHebrew, loadVoices, playBlob, primeOutput, repeatGapMs, speakOnce, stopAudio, stopSound } from "../speech/speak";
 import { openSheet, useStore, wordsOf } from "../store";
 import { BringFile } from "../ui/BringFile";
-import { hearLabel, practiceCount, revealLabel, showDate, writePrompt } from "../ui/copy";
+import { editReturnLabel, hearLabel, practiceCount, revealLabel, showDate, writePrompt } from "../ui/copy";
 import { DeskScene } from "../ui/Desk";
 
 export function Practice({ sheetId }: { sheetId: string | null }) {
@@ -47,7 +48,7 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
     const started = startSpeak({ ...practiceRef.current, index, speaking: false });
     practiceRef.current = started;
     setPractice(started);
-    const once = () => (blob ? playBlob(blob).then(() => true) : speakOnce(word.text, voice));
+    const once = () => (blob ? playBlob(blob).then(() => true) : speakOnce(spokenText(word.text), voice));
     void (async () => {
       const first = await once();
       if (token !== run.current) return;
@@ -118,6 +119,9 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
 
   return (
     <section className="practice">
+      <a className="back" href={`#/sheet/${sheet.id}`}>
+        {editReturnLabel()}
+      </a>
       <DeskScene />
       <div className="card" aria-live="polite" aria-label={practiceCount(practice.index, list.length)}>
         <p className="page-mark">
@@ -155,9 +159,6 @@ export function Practice({ sheetId }: { sheetId: string | null }) {
           </button>
         </div>
       </div>
-      <a className="button door" href="#/sheets">
-        המילים של ההורה
-      </a>
     </section>
   );
 }

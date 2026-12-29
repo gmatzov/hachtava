@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { hearLabel, practiceCount, revealLabel, showDate, writePrompt } from "./copy";
+import { editReturnLabel, hearLabel, practiceCount, revealLabel, showDate, writePrompt } from "./copy";
 
 describe("practice copy", () => {
   it("keeps one hear label before and after the reading", () => {
     expect(hearLabel()).toBe("מתחילים לשמוע");
+  });
+
+  it("names the way back to the sheet the parent is editing", () => {
+    expect(editReturnLabel()).toBe("חזרה לדף העריכה");
   });
 
   it("hides the word again after it was shown", () => {
