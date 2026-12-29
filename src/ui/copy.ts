@@ -6,6 +6,14 @@ export function editReturnLabel(): string {
   return "חזרה לדף העריכה";
 }
 
+export function hearWordLabel(): string {
+  return "השמע";
+}
+
+export function moveWordLabel(): string {
+  return "הזז";
+}
+
 export function revealLabel(revealed: boolean): string {
   return revealed ? "תסתיר את המילה" : "תראה את המילה";
 }

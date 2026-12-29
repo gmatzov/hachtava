@@ -189,6 +189,33 @@ input {
   background: transparent;
 }
 
+.word-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.move-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem;
+  min-height: 48px;
+  border: 2px solid #d9cbb8;
+  border-radius: 14px;
+  background: #fffdf8;
+  padding-inline: 0.75rem 0.15rem;
+}
+.move-word span { font-weight: 700; }
+.move-word button {
+  width: 2.5rem;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
 .letters { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 1.8rem; }
 .letter { min-width: 48px; font-size: 1.7rem; line-height: 1.6; padding-top: 0.35em; }
 .marks { display: flex; flex-wrap: wrap; gap: 0.4rem; }

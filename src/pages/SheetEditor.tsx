@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
 import { toggleMarkAt } from "../domain/editWord";
+import { spokenText } from "../domain/spokenText";
 import type { Word } from "../domain/sheets";
 import { NiqqudBar } from "../niqqud/NiqqudBar";
+import { pickHebrew, primeOutput, speakOnce } from "../speech/speak";
 import { useStore, wordsOf } from "../store";
+import { hearWordLabel, moveWordLabel } from "../ui/copy";
 
 export function SheetEditor({ sheetId }: { sheetId: string }) {
   const store = useStore();
@@ -50,6 +53,20 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
     if (!text) return;
     await store.addWord(sheet!.id, text);
     setDraft("");
+  }
+
+  function hear(word: Word) {
+    if (recording) return;
+    const loaded = window.speechSynthesis?.getVoices() ?? [];
+    const voice = pickHebrew(loaded);
+    if (loaded.length > 0 && !voice) {
+      store.setNotice("במכשיר הזה אין קול עברי. אפשר להפעיל אותו בהגדרות, או להקליט את המילה.");
+      return;
+    }
+    primeOutput();
+    void speakOnce(spokenText(word.text), voice).then((ok) => {
+      if (!ok) store.setNotice("הדפדפן חסם את הקול. לחצו שוב על השמע.");
+    });
   }
 
   function mark(word: Word, kind: "vowel" | "dagesh" | "shin", value: string) {
@@ -124,13 +141,24 @@ export function SheetEditor({ sheetId }: { sheetId: string }) {
                 onToggle={(kind, value) => mark(word, kind, value)}
               />
             ) : null}
-            <div className="pair">
-              <button type="button" disabled={index === 0} onClick={() => void store.move(sheet.id, word.id, -1)}>
-                למעלה
+            <div className="word-actions">
+              <button type="button" onClick={() => hear(word)}>
+                {hearWordLabel()}
               </button>
-              <button type="button" disabled={index === list.length - 1} onClick={() => void store.move(sheet.id, word.id, 1)}>
-                למטה
-              </button>
+              <div className="move-word">
+                <span>{moveWordLabel()}</span>
+                <button type="button" aria-label="למעלה" disabled={index === 0} onClick={() => void store.move(sheet.id, word.id, -1)}>
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  aria-label="למטה"
+                  disabled={index === list.length - 1}
+                  onClick={() => void store.move(sheet.id, word.id, 1)}
+                >
+                  ↓
+                </button>
+              </div>
               <button type="button" onClick={() => void store.deleteWord(word)}>
                 מחק
               </button>
